@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PostPulse AI — Social + YouTube</title>
+<link href="https://fonts.googleapis.com/css2?family=Cabinet+Grotesk:wght@400;500;700;800;900&family=Lora:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#f5f3ef; --surface:#fff; --surface2:#f9f7f4;
+  --border:#e6e1d8; --border2:#cfc9be;
+  --ink:#1c1916; --ink2:#4b453d; --muted:#9c9488;
+  --accent:#d94f1e; --al:#fdf0eb;
+  --gold:#c97d10; --gold-l:#fdf5e6;
+  --green:#157a5a; --green-l:#e8f7f2;
+  --blue:#2563eb; --blue-l:#eff4ff;
+  --yt:#ff0000; --yt-l:#fff0f0;
+  --purple:#7c3aed; --purple-l:#f5f0ff;
+  --sh:0 1px 3px rgba(28,25,22,.06),0 4px 16px rgba(28,25,22,.08);
+  --sh2:0 2px 8px rgba(28,25,22,.05),0 12px 40px rgba(28,25,22,.1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Cabinet Grotesk',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;-webkit-font-smoothing:antialiased;}
+.bg-layer{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse 80% 55% at 95% 0%,rgba(217,79,30,.07) 0%,transparent 60%),
+             radial-gradient(ellipse 55% 65% at 0% 95%,rgba(201,125,16,.06) 0%,transparent 60%);}
+.bg-grid{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);
+  background-size:48px 48px;opacity:.3;}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:200;display:flex;align-items:center;justify-content:space-between;
+  padding:0 40px;height:60px;background:rgba(245,243,239,.92);backdrop-filter:blur(24px);border-bottom:1px solid var(--border);}
+.logo{display:flex;align-items:center;gap:10px;font-size:1.2rem;font-weight:900;letter-spacing:-.5px;}
+.logo-icon{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,var(--accent),#f07340);
+  display:flex;align-items:center;justify-content:center;font-size:.85rem;color:#fff;box-shadow:0 2px 8px rgba(217,79,30,.35);}
+.logo em{font-style:normal;color:var(--accent);}
+.nav-tabs{display:flex;gap:4px;}
+.nav-tab{font-size:.78rem;font-weight:700;padding:6px 14px;border-radius:8px;cursor:pointer;
+  color:var(--muted);transition:all .15s;border:none;background:none;font-family:'Cabinet Grotesk',sans-serif;}
+.nav-tab.active{background:var(--surface);color:var(--ink);box-shadow:var(--sh);}
+.nav-right{display:flex;align-items:center;gap:10px;}
+.yt-badge{font-size:.65rem;font-weight:800;letter-spacing:.5px;text-transform:uppercase;
+  background:var(--yt);color:#fff;padding:3px 9px;border-radius:6px;}
+.btn-upgrade{font-size:.78rem;font-weight:700;padding:7px 16px;border-radius:10px;cursor:pointer;
+  background:var(--ink);color:#fff;border:none;transition:all .15s;font-family:'Cabinet Grotesk',sans-serif;}
+.btn-upgrade:hover{background:var(--accent);}
+
+/* HERO */
+.hero{position:relative;z-index:1;text-align:center;padding:56px 24px 36px;max-width:760px;margin:0 auto;}
+.hero-tag{display:inline-flex;align-items:center;gap:7px;font-size:.7rem;font-weight:800;letter-spacing:2px;text-transform:uppercase;
+  color:var(--green);background:var(--green-l);border:1px solid rgba(21,122,90,.2);padding:5px 14px;border-radius:20px;margin-bottom:18px;animation:up .5s ease both;}
+.pulse{width:7px;height:7px;background:var(--green);border-radius:50%;animation:pulse 2s ease-in-out infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+h1{font-size:clamp(2rem,5vw,3.6rem);font-weight:900;line-height:1.08;letter-spacing:-2px;animation:up .5s .07s ease both;}
+h1 .aw{font-family:'Lora',serif;font-style:italic;font-weight:600;color:var(--accent);
+  background:linear-gradient(135deg,var(--accent),#f07340);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.hero-sub{margin:12px auto 0;max-width:480px;color:var(--muted);font-size:.98rem;line-height:1.65;animation:up .5s .14s ease both;}
+
+/* STATS */
+.stats{position:relative;z-index:1;display:flex;max-width:640px;margin:0 auto 32px;
+  background:var(--surface);border:1px solid var(--border);border-radius:18px;overflow:hidden;box-shadow:var(--sh);animation:up .5s .21s ease both;}
+.stat{flex:1;padding:16px 20px;text-align:center;border-right:1px solid var(--border);}
+.stat:last-child{border-right:none;}
+.sn{font-size:1.8rem;font-weight:900;line-height:1;letter-spacing:-1px;}
+.sn.o{color:var(--accent);} .sn.g{color:var(--green);} .sn.r{color:var(--yt);}  .sn.b{color:var(--blue);}
+.sl{font-size:.68rem;color:var(--muted);margin-top:3px;font-weight:600;}
+
+/* FEAT CHIPS */
+.feats{position:relative;z-index:1;display:flex;justify-content:center;flex-wrap:wrap;gap:8px;max-width:760px;margin:0 auto 36px;animation:up .5s .28s ease both;}
+.fc{display:flex;align-items:center;gap:5px;font-size:.71rem;font-weight:700;color:var(--ink2);
+  background:var(--surface);border:1px solid var(--border);padding:5px 13px;border-radius:20px;box-shadow:var(--sh);transition:all .2s;cursor:default;}
+.fc:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-1px);}
+.fc.yt-feat{border-color:rgba(255,0,0,.25);color:var(--yt);background:var(--yt-l);}
+
+/* MODE SWITCHER */
+.mode-wrap{position:relative;z-index:1;display:flex;justify-content:center;margin-bottom:28px;}
+.mode-tabs{display:flex;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:5px;gap:4px;box-shadow:var(--sh);}
+.mode-tab{font-size:.82rem;font-weight:800;padding:9px 22px;border-radius:10px;border:none;cursor:pointer;
+  background:transparent;color:var(--muted);transition:all .18s;font-family:'Cabinet Grotesk',sans-serif;display:flex;align-items:center;gap:7px;}
+.mode-tab.active{background:var(--ink);color:#fff;box-shadow:0 2px 8px rgba(28,25,22,.2);}
+.mode-tab.yt-tab.active{background:var(--yt);box-shadow:0 2px 10px rgba(255,0,0,.35);}
+
+/* SHELL */
+.shell{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:0 24px 80px;display:grid;grid-template-columns:360px 1fr;gap:20px;align-items:start;}
+
+/* PANEL */
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:26px;box-shadow:var(--sh);}
+.panel.sticky{position:sticky;top:72px;}
+.sec-lbl{font-size:.64rem;font-weight:800;letter-spacing:2.5px;text-transform:uppercase;color:var(--muted);margin-bottom:18px;
+  display:flex;align-items:center;gap:10px;}
+.sec-lbl::after{content:'';flex:1;height:1px;background:var(--border);}
+label{font-size:.75rem;font-weight:700;color:var(--ink2);display:block;margin-bottom:6px;}
+.fw{position:relative;margin-bottom:15px;}
+.fi{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:.88rem;pointer-events:none;}
+.fi.top{top:12px;transform:none;}
+input,textarea,select{width:100%;background:var(--surface2);border:1.5px solid var(--border);border-radius:12px;
+  padding:10px 12px 10px 35px;color:var(--ink);font-family:'Cabinet Grotesk',sans-serif;font-size:.87rem;outline:none;transition:border .2s,box-shadow .2s;}
+input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--al);}
+input::placeholder,textarea::placeholder{color:var(--muted);}
+textarea{padding-left:35px;resize:none;height:78px;}
+.cc{position:absolute;right:10px;bottom:8px;font-size:.63rem;color:var(--muted);font-weight:600;pointer-events:none;}
+select{padding-left:35px;}
+
+/* TONE GRID */
+.tone-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:14px;}
+.tc{padding:8px 6px;border-radius:10px;cursor:pointer;border:1.5px solid var(--border);background:var(--surface2);transition:all .18s;text-align:center;}
+.tc .ti{font-size:1rem;display:block;margin-bottom:2px;}
+.tc .tn{font-size:.71rem;font-weight:700;color:var(--ink2);}
+.tc.active{border-color:var(--accent);background:var(--al);}
+.tc.active .tn{color:var(--accent);}
+.tc:hover:not(.active){border-color:var(--border2);transform:translateY(-1px);}
+
+/* PLATFORM GRID */
+.plat-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:16px;}
+.pb{display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:12px;cursor:pointer;
+  border:1.5px solid var(--border);background:var(--surface2);font-size:.79rem;font-weight:700;color:var(--ink2);transition:all .18s;}
+.pb .pck{margin-left:auto;width:15px;height:15px;border-radius:4px;border:1.5px solid var(--border2);background:white;
+  display:flex;align-items:center;justify-content:center;font-size:.58rem;color:white;transition:all .18s;}
+.pb.active{border-color:var(--accent);background:var(--al);}
+.pb.active .pck{background:var(--accent);border-color:var(--accent);}
+.pb.active .pck::after{content:'✓';}
+.pb.active .pn{color:var(--accent);}
+.pb.yt-plat.active{border-color:var(--yt);background:var(--yt-l);}
+.pb.yt-plat.active .pck{background:var(--yt);border-color:var(--yt);}
+.pb.yt-plat.active .pn{color:var(--yt);}
+
+/* LENGTH CHIPS */
+.len-row{display:flex;gap:6px;margin-bottom:15px;}
+.lc{font-size:.68rem;font-weight:700;padding:4px 11px;border-radius:6px;cursor:pointer;
+  border:1px solid var(--border);color:var(--muted);background:var(--surface2);transition:all .15s;}
+.lc.active{background:var(--ink);color:#fff;border-color:var(--ink);}
+
+/* GEN BTN */
+.gen-btn{width:100%;padding:15px;border-radius:14px;border:none;cursor:pointer;
+  background:var(--ink);color:#fff;font-family:'Cabinet Grotesk',sans-serif;font-size:.95rem;font-weight:800;
+  transition:all .2s;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:8px;}
+.gen-btn .shine{position:absolute;top:0;left:-100%;width:60%;height:100%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.12),transparent);transition:left .5s;}
+.gen-btn:hover{background:var(--accent);box-shadow:0 6px 24px rgba(217,79,30,.4);transform:translateY(-1px);}
+.gen-btn:hover .shine{left:150%;}
+.gen-btn.yt-mode:hover{background:var(--yt);box-shadow:0 6px 24px rgba(255,0,0,.35);}
+.gen-btn.loading{pointer-events:none;opacity:.8;}
+.spin{width:17px;height:17px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:rot .7s linear infinite;display:none;}
+.gen-btn.loading .spin{display:block;}
+.gen-btn.loading .btnlbl{opacity:.7;}
+@keyframes rot{to{transform:rotate(360deg)}}
+.divider{border:none;border-top:1px dashed var(--border);margin:16px 0;}
+
+/* ── YOUTUBE PANEL ── */
+.yt-section{display:none;}
+.yt-section.show{display:block;}
+.social-section{display:block;}
+.social-section.hide{display:none;}
+
+/* FILE UPLOAD */
+.upload-zone{border:2px dashed var(--border2);border-radius:14px;padding:20px;text-align:center;cursor:pointer;
+  transition:all .2s;background:var(--surface2);margin-bottom:14px;position:relative;}
+.upload-zone:hover,.upload-zone.drag{border-color:var(--yt);background:var(--yt-l);}
+.upload-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;}
+.uz-icon{font-size:1.8rem;margin-bottom:6px;}
+.uz-title{font-size:.82rem;font-weight:800;color:var(--ink2);margin-bottom:3px;}
+.uz-sub{font-size:.72rem;color:var(--muted);}
+.uz-preview{display:none;align-items:center;gap:10px;padding:10px;background:var(--green-l);border-radius:10px;border:1px solid rgba(21,122,90,.2);}
+.uz-preview.show{display:flex;}
+.uz-fname{font-size:.78rem;font-weight:700;color:var(--green);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.uz-size{font-size:.7rem;color:var(--muted);}
+.uz-rm{font-size:.72rem;color:var(--muted);cursor:pointer;padding:2px 6px;border-radius:4px;border:none;background:transparent;}
+.uz-rm:hover{color:var(--yt);}
+
+/* CONNECT GOOGLE BTN */
+.google-connect{display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:12px;
+  border:1.5px solid var(--border);background:var(--surface2);cursor:pointer;width:100%;margin-bottom:14px;transition:all .18s;}
+.google-connect:hover{border-color:var(--yt);background:var(--yt-l);}
+.google-connect.connected{border-color:var(--green);background:var(--green-l);}
+.gc-icon{font-size:1.1rem;}
+.gc-text{font-size:.8rem;font-weight:700;color:var(--ink2);flex:1;}
+.gc-status{font-size:.68rem;font-weight:700;color:var(--muted);}
+.gc-status.ok{color:var(--green);}
+
+/* OUTPUT PANEL */
+.out-panel{display:flex;flex-direction:column;gap:14px;}
+
+/* SOCIAL POST CARD */
+.post-card{background:var(--surface);border:1px solid var(--border);border-radius:24px;overflow:hidden;
+  box-shadow:var(--sh);animation:up .4s ease both;transition:box-shadow .2s,transform .2s;}
+.post-card:hover{box-shadow:var(--sh2);transform:translateY(-2px);}
+.card-top{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--border);}
+.plat-info{display:flex;align-items:center;gap:10px;}
+.pav{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;
+  font-size:1.1rem;border:1.5px solid var(--border);background:var(--surface2);}
+.pav.ig{background:linear-gradient(135deg,#f9ce34,#ee2a7b,#6228d7);}
+.pav.li{background:#0a66c2;} .pav.tw{background:#000;} .pav.fb{background:#1877f2;}
+.pname{font-size:.9rem;font-weight:800;} .phandle{font-size:.71rem;color:var(--muted);}
+.card-acts{display:flex;gap:6px;}
+.abtn{font-size:.71rem;font-weight:700;padding:5px 12px;border-radius:8px;cursor:pointer;
+  border:1.5px solid var(--border);background:transparent;color:var(--muted);transition:all .18s;font-family:'Cabinet Grotesk',sans-serif;}
+.abtn:hover{border-color:var(--ink);color:var(--ink);}
+.abtn.copied{border-color:var(--green);color:var(--green);background:var(--green-l);}
+.preview-wrap{padding:14px 18px;background:var(--surface2);border-bottom:1px solid var(--border);}
+.phone-preview{background:white;border-radius:12px;border:1px solid var(--border);overflow:hidden;max-width:420px;margin:0 auto;}
+.pp-hdr{display:flex;align-items:center;gap:9px;padding:9px 13px;border-bottom:1px solid var(--border);}
+.pp-av{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--gold));
+  display:flex;align-items:center;justify-content:center;font-size:.68rem;color:white;font-weight:800;flex-shrink:0;}
+.pp-un{font-size:.77rem;font-weight:800;}
+.pp-time{font-size:.64rem;color:var(--muted);margin-left:auto;}
+.pp-body{padding:11px 13px;font-size:.82rem;line-height:1.65;color:var(--ink2);white-space:pre-wrap;}
+.pp-tags{padding:0 13px 10px;display:flex;flex-wrap:wrap;gap:4px;}
+.pp-tag{font-size:.71rem;font-weight:700;color:var(--blue);cursor:pointer;transition:opacity .15s;}
+.pp-acts{border-top:1px solid var(--border);padding:7px 13px;display:flex;gap:14px;}
+.pp-act{font-size:.71rem;color:var(--muted);font-weight:600;cursor:pointer;}
+.pp-act:hover{color:var(--accent);}
+.card-bot{display:flex;align-items:center;justify-content:space-between;padding:11px 18px;}
+.sched-info{display:flex;align-items:center;gap:8px;}
+.sdot{width:7px;height:7px;border-radius:50%;background:var(--green);flex-shrink:0;animation:pulse 2s ease-in-out infinite;}
+.slbl{font-size:.66rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;}
+.stime{font-size:.83rem;font-weight:800;color:var(--green);}
+.sched-btn{font-size:.75rem;font-weight:800;padding:7px 16px;border-radius:10px;
+  border:1.5px solid var(--green);background:var(--green-l);color:var(--green);cursor:pointer;transition:all .18s;font-family:'Cabinet Grotesk',sans-serif;}
+.sched-btn:hover{background:var(--green);color:white;box-shadow:0 4px 14px rgba(21,122,90,.3);}
+.sched-btn.done{background:var(--green);color:white;}
+
+/* ── YOUTUBE OUTPUT CARD ── */
+.yt-card{background:var(--surface);border:1px solid rgba(255,0,0,.2);border-radius:24px;overflow:hidden;box-shadow:var(--sh);animation:up .4s ease both;}
+.yt-card-top{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;background:var(--yt-l);border-bottom:1px solid rgba(255,0,0,.15);}
+.yt-label{display:flex;align-items:center;gap:10px;}
+.yt-icon{width:36px;height:36px;border-radius:10px;background:var(--yt);display:flex;align-items:center;justify-content:center;font-size:1rem;color:#fff;}
+.yt-name{font-size:.9rem;font-weight:800;color:var(--yt);}
+.yt-sub{font-size:.71rem;color:var(--muted);}
+
+/* YT SECTIONS inside card */
+.yt-body{padding:20px;}
+.yt-field-row{margin-bottom:16px;}
+.yt-field-lbl{font-size:.7rem;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:6px;}
+.yt-field-val{font-size:.9rem;font-weight:700;color:var(--ink);line-height:1.4;}
+.yt-field-val.desc{font-size:.84rem;font-weight:400;color:var(--ink2);line-height:1.7;white-space:pre-wrap;}
+.yt-tags-wrap{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;}
+.yt-tag{font-size:.72rem;font-weight:700;padding:3px 10px;border-radius:6px;background:var(--yt-l);
+  color:var(--yt);border:1px solid rgba(255,0,0,.15);}
+.yt-tag:hover{background:var(--yt);color:white;cursor:pointer;}
+
+/* SCRIPT CARD */
+.script-card{background:var(--surface);border:1px solid var(--border);border-radius:24px;overflow:hidden;box-shadow:var(--sh);animation:up .4s .1s ease both;}
+.script-top{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--border);}
+.script-lbl{font-size:.9rem;font-weight:800;display:flex;align-items:center;gap:8px;}
+.script-body{padding:20px;}
+.script-section{margin-bottom:18px;}
+.script-section:last-child{margin-bottom:0;}
+.ss-lbl{font-size:.68rem;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);
+  margin-bottom:8px;display:flex;align-items:center;gap:8px;}
+.ss-lbl::after{content:'';flex:1;height:1px;background:var(--border);}
+.ss-content{font-size:.88rem;line-height:1.75;color:var(--ink2);white-space:pre-wrap;}
+.ss-content strong{color:var(--ink);font-weight:800;}
+
+/* UPLOAD PROGRESS */
+.upload-card{background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:24px;box-shadow:var(--sh);animation:up .4s ease both;}
+.upload-title{font-size:.88rem;font-weight:800;margin-bottom:14px;}
+.progress-bar-wrap{background:var(--surface2);border-radius:100px;height:8px;overflow:hidden;margin-bottom:8px;}
+.progress-bar{height:100%;border-radius:100px;background:linear-gradient(90deg,var(--yt),#ff5c35);transition:width .3s;}
+.progress-label{font-size:.75rem;color:var(--muted);font-weight:600;}
+
+/* SCHEDULE DATE TIME */
+.dt-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;}
+.dt-row input{padding-left:12px;}
+
+/* EMPTY STATE */
+.empty{background:var(--surface);border:1.5px dashed var(--border2);border-radius:24px;padding:56px 32px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;box-shadow:var(--sh);}
+.empty-ic{width:68px;height:68px;border-radius:20px;background:linear-gradient(135deg,var(--al),var(--gold-l));
+  border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:1.9rem;margin-bottom:18px;}
+.empty h3{font-size:1.1rem;font-weight:900;margin-bottom:8px;}
+.empty p{color:var(--muted);font-size:.85rem;line-height:1.65;}
+.steps-row{display:flex;gap:0;margin-top:24px;background:var(--surface2);border:1px solid var(--border);border-radius:14px;overflow:hidden;}
+.step{flex:1;padding:12px 14px;text-align:center;border-right:1px solid var(--border);}
+.step:last-child{border-right:none;}
+.step-n{font-size:1rem;font-weight:900;color:var(--accent);}
+.step-t{font-size:.69rem;color:var(--muted);margin-top:2px;font-weight:600;}
+
+/* TOAST */
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:var(--ink);color:#fff;font-size:.82rem;font-weight:700;padding:10px 22px;border-radius:12px;
+  box-shadow:0 4px 20px rgba(0,0,0,.2);z-index:999;opacity:0;transition:all .3s;pointer-events:none;white-space:nowrap;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:860px){.shell{grid-template-columns:1fr;}.panel.sticky{position:static;}nav{padding:0 16px;}.nav-tabs{display:none;}}
+</style>
+</head>
+<body>
+<div class="bg-layer"></div>
+<div class="bg-grid"></div>
+<div class="toast" id="toast"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="logo"><div class="logo-icon">✦</div>Post<em>Pulse</em></div>
+  <div class="nav-tabs">
+    <button class="nav-tab active">Generate</button>
+    <button class="nav-tab">Scheduled</button>
+    <button class="nav-tab">Analytics</button>
+  </div>
+  <div class="nav-right">
+    <span class="yt-badge">▶ YouTube</span>
+    <button class="btn-upgrade">Upgrade ₹499/mo</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-tag"><div class="pulse"></div>Now with YouTube Support</div>
+  <h1>Create. Upload.<br><span class="aw">Dominate</span> Every Platform.</h1>
+  <p class="hero-sub">Generate captions, scripts, titles & auto-upload to Instagram, LinkedIn, Twitter, Facebook and YouTube.</p>
+</div>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="stat"><div class="sn o">5</div><div class="sl">Platforms</div></div>
+  <div class="stat"><div class="sn r">▶ YT</div><div class="sl">Auto Upload</div></div>
+  <div class="stat"><div class="sn g">AI</div><div class="sl">Script Writer</div></div>
+  <div class="stat"><div class="sn b">∞</div><div class="sl">Content Ideas</div></div>
+</div>
+
+<!-- FEATURE CHIPS -->
+<div class="feats">
+  <div class="fc">✍️ AI Captions</div>
+  <div class="fc">🏷️ Smart Hashtags</div>
+  <div class="fc">📅 Scheduler</div>
+  <div class="fc">📱 Live Preview</div>
+  <div class="fc yt-feat">▶ YouTube Upload</div>
+  <div class="fc yt-feat">📝 Script Writer</div>
+  <div class="fc yt-feat">🎬 Title Generator</div>
+</div>
+
+<!-- MODE SWITCHER -->
+<div class="mode-wrap">
+  <div class="mode-tabs">
+    <button class="mode-tab active" id="tab-social" onclick="switchMode('social')">📱 Social Media</button>
+    <button class="mode-tab yt-tab" id="tab-yt" onclick="switchMode('youtube')">▶ YouTube</button>
+  </div>
+</div>
+
+<!-- APP SHELL -->
+<div class="shell">
+
+  <!-- LEFT PANEL -->
+  <div class="panel sticky">
+
+    <!-- SOCIAL SECTION -->
+    <div class="social-section" id="social-inputs">
+      <div class="sec-lbl">Content Brief</div>
+      <label>Topic / Business</label>
+      <div class="fw"><span class="fi">💡</span>
+        <input id="topic" type="text" placeholder="e.g. Fitness app, handmade candles..." maxlength="80" oninput="cc(this,'tc')"/>
+        <span class="cc" id="tc">0/80</span>
+      </div>
+      <label>What's the post about?</label>
+      <div class="fw"><span class="fi top">📝</span>
+        <textarea id="desc" placeholder="e.g. New product launch, weekend sale 20% off..." maxlength="220" oninput="cc(this,'dc')"></textarea>
+        <span class="cc" id="dc">0/220</span>
+      </div>
+      <hr class="divider">
+      <label>Tone</label>
+      <div class="tone-grid">
+        <div class="tc active" data-tone="Engaging & Fun"><span class="ti">🎉</span><span class="tn">Engaging</span></div>
+        <div class="tc" data-tone="Professional"><span class="ti">💼</span><span class="tn">Professional</span></div>
+        <div class="tc" data-tone="Inspirational"><span class="ti">🌟</span><span class="tn">Inspire</span></div>
+        <div class="tc" data-tone="Witty & Humorous"><span class="ti">😄</span><span class="tn">Witty</span></div>
+        <div class="tc" data-tone="Urgent & Bold"><span class="ti">🔥</span><span class="tn">Urgent</span></div>
+        <div class="tc" data-tone="Storytelling"><span class="ti">📖</span><span class="tn">Story</span></div>
+      </div>
+      <label>Caption length</label>
+      <div class="len-row">
+        <div class="lc active" data-len="Short (1–2 lines)">Short</div>
+        <div class="lc" data-len="Medium (3–5 lines)">Medium</div>
+        <div class="lc" data-len="Long & detailed">Long</div>
+      </div>
+      <hr class="divider">
+      <label>Platforms</label>
+      <div class="plat-grid">
+        <div class="pb active" data-plat="Instagram" data-cls="ig"><span>📸</span><span class="pn">Instagram</span><span class="pck"></span></div>
+        <div class="pb active" data-plat="LinkedIn" data-cls="li"><span>💼</span><span class="pn">LinkedIn</span><span class="pck"></span></div>
+        <div class="pb" data-plat="Twitter/X" data-cls="tw"><span>𝕏</span><span class="pn">Twitter/X</span><span class="pck"></span></div>
+        <div class="pb" data-plat="Facebook" data-cls="fb"><span>📘</span><span class="pn">Facebook</span><span class="pck"></span></div>
+      </div>
+      <label>Target Audience <span style="font-weight:500;color:var(--muted)">(optional)</span></label>
+      <div class="fw"><span class="fi">🎯</span>
+        <input id="audience" type="text" placeholder="e.g. Women 25–40, startup founders..."/>
+      </div>
+      <button class="gen-btn" id="socialBtn" onclick="generateSocial()">
+        <div class="shine"></div><div class="spin"></div><span class="btnlbl">✦ Generate Posts</span>
+      </button>
+    </div>
+
+    <!-- YOUTUBE SECTION -->
+    <div class="yt-section" id="yt-inputs">
+      <div class="sec-lbl">YouTube Brief</div>
+
+      <label>Video Topic</label>
+      <div class="fw"><span class="fi">🎬</span>
+        <input id="yt-topic" type="text" placeholder="e.g. 10 morning habits for productivity..." maxlength="100" oninput="cc(this,'ytc')"/>
+        <span class="cc" id="ytc">0/100</span>
+      </div>
+
+      <label>Video description / key points</label>
+      <div class="fw"><span class="fi top">📝</span>
+        <textarea id="yt-desc" placeholder="e.g. Tips for waking up early, journaling, cold showers, meal prep..." maxlength="300" oninput="cc(this,'ydc')"></textarea>
+        <span class="cc" id="ydc">0/300</span>
+      </div>
+
+      <label>Video style</label>
+      <div class="tone-grid" id="yt-tones">
+        <div class="tc active" data-tone="Educational"><span class="ti">🎓</span><span class="tn">Educational</span></div>
+        <div class="tc" data-tone="Entertaining"><span class="ti">😂</span><span class="tn">Entertaining</span></div>
+        <div class="tc" data-tone="Tutorial"><span class="ti">🛠️</span><span class="tn">Tutorial</span></div>
+        <div class="tc" data-tone="Motivational"><span class="ti">💪</span><span class="tn">Motivational</span></div>
+        <div class="tc" data-tone="Documentary"><span class="ti">🎥</span><span class="tn">Documentary</span></div>
+        <div class="tc" data-tone="Vlog"><span class="ti">📹</span><span class="tn">Vlog</span></div>
+      </div>
+
+      <label>Video duration</label>
+      <div class="fw"><span class="fi">⏱️</span>
+        <select id="yt-dur" style="padding-left:35px;">
+          <option>Short (60 sec — YouTube Short)</option>
+          <option selected>Medium (5–10 min)</option>
+          <option>Long (15–30 min)</option>
+        </select>
+      </div>
+
+      <hr class="divider">
+
+      <label>Upload video file</label>
+      <div class="upload-zone" id="dropzone" ondragover="dragOver(event)" ondragleave="dragLeave(event)" ondrop="dropFile(event)">
+        <input type="file" accept="video/*" onchange="fileSelected(this)"/>
+        <div id="uz-default">
+          <div class="uz-icon">🎬</div>
+          <div class="uz-title">Drop video or click to browse</div>
+          <div class="uz-sub">MP4, MOV, AVI · Max 256 MB</div>
+        </div>
+      </div>
+      <div class="uz-preview" id="uz-preview">
+        <span>🎬</span>
+        <span class="uz-fname" id="uz-fname">video.mp4</span>
+        <span class="uz-size" id="uz-size">24 MB</span>
+        <button class="uz-rm" onclick="removeFile()">✕</button>
+      </div>
+
+      <label style="margin-top:4px;">Schedule upload</label>
+      <div class="dt-row">
+        <div class="fw" style="margin-bottom:0;"><input type="date" id="yt-date" style="padding-left:12px;"/></div>
+        <div class="fw" style="margin-bottom:0;"><input type="time" id="yt-time" value="18:00" style="padding-left:12px;"/></div>
+      </div>
+
+      <label>Connect YouTube account</label>
+      <div class="google-connect" id="gc-btn" onclick="connectGoogle()">
+        <span class="gc-icon">🔑</span>
+        <span class="gc-text" id="gc-text">Sign in with Google</span>
+        <span class="gc-status" id="gc-status">Not connected</span>
+      </div>
+
+      <button class="gen-btn yt-mode" id="ytBtn" onclick="generateYoutube()">
+        <div class="shine"></div><div class="spin"></div><span class="btnlbl">▶ Generate + Schedule</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div class="out-panel" id="output">
+    <div class="empty">
+      <div class="empty-ic">✦</div>
+      <h3>Your content appears here</h3>
+      <p>Pick a mode — Social or YouTube —<br>fill in your brief and generate.</p>
+      <div class="steps-row">
+        <div class="step"><div class="step-n">01</div><div class="step-t">Pick mode</div></div>
+        <div class="step"><div class="step-n">02</div><div class="step-t">Fill brief</div></div>
+        <div class="step"><div class="step-n">03</div><div class="step-t">Generate</div></div>
+        <div class="step"><div class="step-n">04</div><div class="step-t">Schedule</div></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ── MODE SWITCH ──
+let currentMode = 'social';
+function switchMode(m) {
+  currentMode = m;
+  document.getElementById('tab-social').classList.toggle('active', m === 'social');
+  document.getElementById('tab-yt').classList.toggle('active', m === 'youtube');
+  document.getElementById('social-inputs').classList.toggle('hide', m !== 'social');
+  document.getElementById('yt-inputs').classList.toggle('yt-section', true);
+  document.getElementById('yt-inputs').classList.toggle('show', m === 'youtube');
+  document.getElementById('social-inputs').style.display = m === 'social' ? 'block' : 'none';
+  document.getElementById('yt-inputs').style.display = m === 'youtube' ? 'block' : 'none';
+}
+switchMode('social');
+
+// ── CHAR COUNTER ──
+function cc(el, id) { document.getElementById(id).textContent = el.value.length + '/' + el.maxLength; }
+
+// ── TONE CARDS (both social + yt) ──
+document.querySelectorAll('.tone-grid').forEach(grid => {
+  grid.querySelectorAll('.tc').forEach(c => {
+    c.addEventListener('click', () => {
+      grid.querySelectorAll('.tc').forEach(x => x.classList.remove('active'));
+      c.classList.add('active');
+    });
+  });
+});
+
+// ── LENGTH CHIPS ──
+document.querySelectorAll('.lc').forEach(c => {
+  c.addEventListener('click', () => {
+    document.querySelectorAll('.lc').forEach(x => x.classList.remove('active'));
+    c.classList.add('active');
+  });
+});
+
+// ── PLATFORM BTNS ──
+document.querySelectorAll('.pb').forEach(b => b.addEventListener('click', () => b.classList.toggle('active')));
+
+// ── HELPERS ──
+function getTone(scope) {
+  const grid = scope === 'yt' ? document.getElementById('yt-tones') : document.querySelector('#social-inputs .tone-grid');
+  return grid?.querySelector('.tc.active')?.dataset.tone || 'Engaging';
+}
+function getLen() { return document.querySelector('.lc.active')?.dataset.len || 'Medium'; }
+function getPlats() { return [...document.querySelectorAll('.pb.active')].map(b => b.dataset.plat); }
+function getCls(p) { return document.querySelector(`.pb[data-plat="${p}"]`)?.dataset.cls || ''; }
+
+const TIMES = { 'Instagram':'Today · 6:30 PM','LinkedIn':'Tomorrow · 9:00 AM','Twitter/X':'Today · 7:00 PM','Facebook':'Tomorrow · 12:00 PM' };
+const EMOJI = { 'Instagram':'📸','LinkedIn':'💼','Twitter/X':'𝕏','Facebook':'📘' };
+const HANDLES = { 'Instagram':'@yourbrand','LinkedIn':'Your Brand','Twitter/X':'@yourbrand','Facebook':'Your Page' };
+
+// ── TOAST ──
+function toast(msg, dur=2500) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), dur);
+}
+
+// ── FILE UPLOAD ──
+let selectedFile = null;
+function fileSelected(input) {
+  const f = input.files[0]; if (!f) return;
+  selectedFile = f;
+  document.getElementById('uz-fname').textContent = f.name;
+  document.getElementById('uz-size').textContent = (f.size / 1024 / 1024).toFixed(1) + ' MB';
+  document.getElementById('uz-preview').classList.add('show');
+  document.getElementById('uz-default').style.display = 'none';
+  toast('✅ Video selected: ' + f.name);
+}
+function removeFile() {
+  selectedFile = null;
+  document.getElementById('uz-preview').classList.remove('show');
+  document.getElementById('uz-default').style.display = 'block';
+}
+function dragOver(e) { e.preventDefault(); document.getElementById('dropzone').classList.add('drag'); }
+function dragLeave(e) { document.getElementById('dropzone').classList.remove('drag'); }
+function dropFile(e) {
+  e.preventDefault(); document.getElementById('dropzone').classList.remove('drag');
+  const f = e.dataTransfer.files[0]; if (f && f.type.startsWith('video/')) {
+    selectedFile = f;
+    document.getElementById('uz-fname').textContent = f.name;
+    document.getElementById('uz-size').textContent = (f.size/1024/1024).toFixed(1)+' MB';
+    document.getElementById('uz-preview').classList.add('show');
+    document.getElementById('uz-default').style.display = 'none';
+    toast('✅ Video dropped: ' + f.name);
+  }
+}
+
+// ── GOOGLE CONNECT ──
+let ytConnected = false;
+// ── CONFIG ──
+// Change this to your deployed backend URL when live
+// e.g. 'https://postpulse-backend.railway.app'
+// On Vercel, frontend + API are on the same domain
+// so we use relative paths — no URL needed!
+const API_BASE = '';
+let authToken = localStorage.getItem('pp_token') || '';
+
+async function apiCall(path, body, method = 'POST') {
+  const res = await fetch(`${API_BASE}${path}`, {
+    method,
+    headers: {
+      'Content-Type': 'application/json',
+      ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}),
+    },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  if (res.status === 401) { showLoginModal(); throw new Error('Please log in'); }
+  if (!res.ok) { const e = await res.json(); throw new Error(e.error || 'Request failed'); }
+  return res.json();
+}
+
+// ── AUTH MODAL ──
+function showLoginModal() {
+  const existing = document.getElementById('auth-modal');
+  if (existing) return existing.style.display = 'flex';
+  const modal = document.createElement('div');
+  modal.id = 'auth-modal';
+  modal.style.cssText = 'position:fixed;inset:0;z-index:999;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;';
+  modal.innerHTML = `
+    <div style="background:white;border-radius:20px;padding:32px;width:340px;box-shadow:0 20px 60px rgba(0,0,0,.2);">
+      <h2 style="font-family:Cabinet Grotesk,sans-serif;font-weight:900;font-size:1.3rem;margin-bottom:6px;">Sign in to PostPulse</h2>
+      <p style="font-size:.84rem;color:#9c9488;margin-bottom:20px;">Free account — no credit card needed</p>
+      <input id="auth-email" type="email" placeholder="Email" style="width:100%;padding:11px 14px;border:1.5px solid #e6e1d8;border-radius:12px;font-family:inherit;font-size:.88rem;outline:none;margin-bottom:10px;box-sizing:border-box;"/>
+      <input id="auth-pass"  type="password" placeholder="Password" style="width:100%;padding:11px 14px;border:1.5px solid #e6e1d8;border-radius:12px;font-family:inherit;font-size:.88rem;outline:none;margin-bottom:16px;box-sizing:border-box;"/>
+      <button onclick="doLogin()" style="width:100%;padding:13px;border-radius:12px;border:none;background:#1c1916;color:white;font-family:Cabinet Grotesk,sans-serif;font-weight:800;font-size:.95rem;cursor:pointer;margin-bottom:8px;">Sign In</button>
+      <button onclick="doRegister()" style="width:100%;padding:13px;border-radius:12px;border:1.5px solid #e6e1d8;background:transparent;font-family:Cabinet Grotesk,sans-serif;font-weight:700;font-size:.9rem;cursor:pointer;">Create Account</button>
+      <p id="auth-err" style="color:#d94f1e;font-size:.78rem;margin-top:10px;text-align:center;"></p>
+    </div>`;
+  document.body.appendChild(modal);
+}
+
+async function doLogin() {
+  const email = document.getElementById('auth-email').value.trim();
+  const pass  = document.getElementById('auth-pass').value;
+  try {
+    const data = await apiCall('/api/auth/login', { email, password: pass });
+    authToken = data.token;
+    localStorage.setItem('pp_token', authToken);
+    document.getElementById('auth-modal').style.display = 'none';
+    toast('✅ Logged in as ' + data.user.email);
+  } catch(e) { document.getElementById('auth-err').textContent = e.message; }
+}
+
+async function doRegister() {
+  const email = document.getElementById('auth-email').value.trim();
+  const pass  = document.getElementById('auth-pass').value;
+  try {
+    const data = await apiCall('/api/auth/register', { email, password: pass });
+    authToken = data.token;
+    localStorage.setItem('pp_token', authToken);
+    document.getElementById('auth-modal').style.display = 'none';
+    toast('✅ Account created! Welcome to PostPulse');
+  } catch(e) { document.getElementById('auth-err').textContent = e.message; }
+}
+
+// ── GENERATE SOCIAL — calls backend (Gemini/Groq) ──
+async function generateSocial() {
+  const topic = document.getElementById('topic').value.trim();
+  const desc  = document.getElementById('desc').value.trim();
+  const aud   = document.getElementById('audience').value.trim();
+  if (!topic) { document.getElementById('topic').focus(); return; }
+  const plats = getPlats();
+  if (!plats.length) { toast('⚠️ Select at least one platform!'); return; }
+  if (!authToken) { showLoginModal(); return; }
+  const btn = document.getElementById('socialBtn');
+  btn.classList.add('loading');
+  try {
+    const data = await apiCall('/api/generate/social', {
+      topic, description: desc, audience: aud,
+      tone: getTone('social'), length: getLen(), platforms: plats,
+    });
+    renderSocialPosts(data.posts);
+  } catch(e) { toast('❌ ' + e.message); }
+  finally { btn.classList.remove('loading'); }
+}
+
+function renderSocialPosts(posts) {
+  const out = document.getElementById('output');
+  out.innerHTML = '';
+  posts.forEach((p, i) => {
+    const cls = getCls(p.platform);
+    const id = 'cap' + i;
+    const tags = p.hashtags.map(h => `<span class="pp-tag">#${h}</span>`).join(' ');
+    const tagChips = p.hashtags.map(h => `<span class="pp-tag">#${h}</span>`).join('');
+    const card = document.createElement('div');
+    card.className = 'post-card';
+    card.style.animationDelay = (i*.1)+'s';
+    card.innerHTML = `
+      <div class="card-top">
+        <div class="plat-info">
+          <div class="pav ${cls}">${EMOJI[p.platform]||'📣'}</div>
+          <div><div class="pname">${p.platform}</div><div class="phandle">${HANDLES[p.platform]||'@yourbrand'}</div></div>
+        </div>
+        <div class="card-acts">
+          <button class="abtn" onclick="copyText('${id}',this)">Copy</button>
+          <button class="abtn" onclick="redoPost(this,'${p.platform}','${id}')">↻ Redo</button>
+        </div>
+      </div>
+      <div class="preview-wrap">
+        <div class="phone-preview">
+          <div class="pp-hdr">
+            <div class="pp-av">YB</div>
+            <div><div class="pp-un">${HANDLES[p.platform]||'yourbrand'}</div></div>
+            <div class="pp-time">just now</div>
+          </div>
+          <div class="pp-body" id="${id}">${p.caption}</div>
+          <div class="pp-tags">${tagChips}</div>
+          <div class="pp-acts"><span class="pp-act">♡ Like</span><span class="pp-act">💬 Comment</span><span class="pp-act">↗ Share</span></div>
+        </div>
+      </div>
+      <div class="card-bot">
+        <div class="sched-info">
+          <div class="sdot"></div>
+          <div><div class="slbl">Best time</div><div class="stime">${TIMES[p.platform]||'Tomorrow · 10 AM'}</div></div>
+        </div>
+        <button class="sched-btn" onclick="schedPost(this)">📅 Schedule</button>
+      </div>`;
+    out.appendChild(card);
+  });
+}
+
+// ── GENERATE YOUTUBE ──
+async function generateYoutube() {
+  const topic = document.getElementById('yt-topic').value.trim();
+  const desc = document.getElementById('yt-desc').value.trim();
+  if (!topic) { document.getElementById('yt-topic').focus(); return; }
+  const dur = document.getElementById('yt-dur').value;
+  const style = getTone('yt');
+  const btn = document.getElementById('ytBtn');
+  btn.classList.add('loading');
+  if (!authToken) { showLoginModal(); btn.classList.remove('loading'); return; }
+  try {
+    const data = await apiCall('/api/generate/youtube', {
+      topic, description: desc, style, duration: dur,
+    });
+    renderYoutube(data);
+  } catch(e) { toast('❌ ' + e.message); }
+  finally { btn.classList.remove('loading'); }
+}
+
+function renderYoutube(d) {
+  const out = document.getElementById('output');
+  out.innerHTML = '';
+
+  // ── YT METADATA CARD ──
+  const ytCard = document.createElement('div');
+  ytCard.className = 'yt-card';
+  ytCard.style.animationDelay = '0s';
+  const tagsHtml = d.tags.map(t => `<span class="yt-tag">${t}</span>`).join('');
+  const titlesHtml = d.titles.map((t,i) => `
+    <div style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;
+      background:${i===0?'var(--yt-l)':'var(--surface2)'};border:1.5px solid ${i===0?'rgba(255,0,0,.2)':'var(--border)'};margin-bottom:7px;cursor:pointer;"
+      onclick="selectTitle(this,'${t.replace(/'/g,"\\'")}')">
+      <span style="font-size:.7rem;font-weight:800;color:${i===0?'var(--yt)':'var(--muted)'};">${i===0?'★ Recommended':'Option '+(i+1)}</span>
+      <span style="font-size:.84rem;font-weight:700;color:var(--ink);flex:1;">${t}</span>
+      <button onclick="copyStr('${t.replace(/'/g,"\\'")}',event)" style="font-size:.68rem;padding:3px 8px;border-radius:6px;border:1px solid var(--border);background:transparent;cursor:pointer;color:var(--muted);">Copy</button>
+    </div>`).join('');
+
+  const schedDate = document.getElementById('yt-date').value || 'Not set';
+  const schedTime = document.getElementById('yt-time').value || '18:00';
+
+  ytCard.innerHTML = `
+    <div class="yt-card-top">
+      <div class="yt-label">
+        <div class="yt-icon">▶</div>
+        <div><div class="yt-name">YouTube</div><div class="yt-sub">Metadata ready</div></div>
+      </div>
+      <div class="card-acts">
+        <button class="abtn" onclick="copyText('yt-desc-val',this)">Copy desc</button>
+      </div>
+    </div>
+    <div class="yt-body">
+      <div class="yt-field-row">
+        <div class="yt-field-lbl">Video titles</div>
+        ${titlesHtml}
+      </div>
+      <div class="yt-field-row">
+        <div class="yt-field-lbl">Description</div>
+        <div class="yt-field-val desc" id="yt-desc-val">${d.description}</div>
+      </div>
+      <div class="yt-field-row">
+        <div class="yt-field-lbl">Tags</div>
+        <div class="yt-tags-wrap">${tagsHtml}</div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-top:16px;padding-top:14px;border-top:1px solid var(--border);">
+        <div class="sched-info">
+          <div class="sdot"></div>
+          <div><div class="slbl">Scheduled upload</div>
+          <div class="stime">${schedDate !== 'Not set' ? schedDate + ' · ' + schedTime : 'Set date above'}</div></div>
+        </div>
+        <button class="sched-btn" onclick="uploadToYT(this)" ${!ytConnected?'style="border-color:var(--muted);color:var(--muted);"':''}>
+          ${ytConnected ? '▶ Upload to YouTube' : '🔑 Connect first'}
+        </button>
+      </div>
+    </div>`;
+  out.appendChild(ytCard);
+
+  // ── SCRIPT CARD ──
+  const scriptCard = document.createElement('div');
+  scriptCard.className = 'script-card';
+  scriptCard.style.animationDelay = '.12s';
+  const sectionsHtml = (d.script.sections || []).map(s => `
+    <div class="script-section">
+      <div class="ss-lbl">${s.title}</div>
+      <div class="ss-content">${s.content}</div>
+    </div>`).join('');
+
+  scriptCard.innerHTML = `
+    <div class="script-top">
+      <div class="script-lbl">📝 Full Video Script</div>
+      <div class="card-acts">
+        <button class="abtn" onclick="copyScript(this)">Copy script</button>
+      </div>
+    </div>
+    <div class="script-body" id="script-body">
+      <div class="script-section">
+        <div class="ss-lbl">Hook (first 30 seconds)</div>
+        <div class="ss-content">${d.script.hook}</div>
+      </div>
+      <div class="script-section">
+        <div class="ss-lbl">Intro</div>
+        <div class="ss-content">${d.script.intro}</div>
+      </div>
+      ${sectionsHtml}
+      <div class="script-section">
+        <div class="ss-lbl">Call to Action</div>
+        <div class="ss-content">${d.script.cta}</div>
+      </div>
+      <div class="script-section">
+        <div class="ss-lbl">Outro</div>
+        <div class="ss-content">${d.script.outro}</div>
+      </div>
+    </div>`;
+  out.appendChild(scriptCard);
+}
+
+// ── UPLOAD SIMULATION ──
+function uploadToYT(btn) {
+  if (!ytConnected) { toast('🔑 Connect your YouTube account first!'); return; }
+  const card = document.createElement('div');
+  card.className = 'upload-card';
+  card.innerHTML = `
+    <div class="upload-title">▶ Uploading to YouTube...</div>
+    <div class="progress-bar-wrap"><div class="progress-bar" id="prog" style="width:0%"></div></div>
+    <div class="progress-label" id="prog-lbl">Preparing upload...</div>`;
+  document.getElementById('output').prepend(card);
+  btn.textContent = '⏳ Uploading...';
+  btn.disabled = true;
+
+  const steps = [
+    [10,'Authenticating with Google OAuth...'],
+    [25,'Sending video metadata...'],
+    [45,'Uploading video file (resumable)...'],
+    [65,'Processing on YouTube servers...'],
+    [80,'Applying title & description...'],
+    [92,'Setting schedule time...'],
+    [100,'Upload complete! 🎉']
+  ];
+  let i = 0;
+  const iv = setInterval(() => {
+    if (i >= steps.length) { clearInterval(iv);
+      setTimeout(() => { card.style.border = '1.5px solid var(--green)';
+        card.querySelector('.upload-title').textContent = '✅ Scheduled on YouTube!';
+        card.querySelector('.upload-title').style.color = 'var(--green)';
+        btn.textContent = '✅ Uploaded!'; btn.style.background='var(--green)'; btn.style.color='#fff';
+        toast('🎉 Video scheduled on YouTube!'); }, 200);
+      return;
+    }
+    document.getElementById('prog').style.width = steps[i][0]+'%';
+    document.getElementById('prog-lbl').textContent = steps[i][1];
+    i++;
+  }, 600);
+}
+
+function selectTitle(el, title) {
+  el.parentElement.querySelectorAll('[onclick^="selectTitle"]').forEach(x => {
+    x.style.background='var(--surface2)'; x.style.border='1.5px solid var(--border)';
+    x.querySelector('span').style.color='var(--muted)';
+  });
+  el.style.background='var(--yt-l)'; el.style.border='1.5px solid rgba(255,0,0,.2)';
+  el.querySelector('span').style.color='var(--yt)';
+  toast('✅ Title selected');
+}
+
+function copyStr(str, e) { e.stopPropagation(); navigator.clipboard.writeText(str).then(()=>toast('✅ Copied!')); }
+
+function copyText(id, btn) {
+  const t = document.getElementById(id)?.innerText||'';
+  navigator.clipboard.writeText(t).then(()=>{
+    btn.textContent='✓ Copied'; btn.classList.add('copied');
+    setTimeout(()=>{ btn.textContent=id.includes('desc')?'Copy desc':'Copy'; btn.classList.remove('copied');},2000);
+  });
+}
+
+function copyScript(btn) {
+  const t = document.getElementById('script-body')?.innerText||'';
+  navigator.clipboard.writeText(t).then(()=>{
+    btn.textContent='✓ Copied!'; btn.classList.add('copied');
+    setTimeout(()=>{ btn.textContent='Copy script'; btn.classList.remove('copied');},2000);
+  });
+}
+
+function schedPost(btn) {
+  btn.textContent='✓ Scheduled!'; btn.classList.add('done');
+  setTimeout(()=>{ btn.textContent='📅 Schedule'; btn.classList.remove('done');},2500);
+  toast('📅 Post scheduled!');
+}
+
+async function redoPost(btn, platform, id) {
+  const topic = document.getElementById('topic').value.trim()||'general';
+  btn.textContent='…'; btn.disabled=true;
+  try {
+    const p = await apiCall('/api/generate/redo', {
+      platform, topic, tone: getTone('social'), length: getLen(),
+    });
+    const el = document.getElementById(id);
+    if(el){ el.style.opacity='0'; el.style.transition='opacity .25s';
+      setTimeout(()=>{ el.textContent=p.caption; el.style.opacity='1';
+        const tw = el.closest('.phone-preview')?.querySelector('.pp-tags');
+        if(tw) tw.innerHTML=p.hashtags.map(h=>`<span class="pp-tag">#${h}</span>`).join(' ');
+      },250);}
+  } catch(e){ toast('❌ Redo failed: ' + e.message); }
+  btn.textContent='↻ Redo'; btn.disabled=false;
+}
+
+// Real OAuth connect for YouTube
+function connectGoogle() {
+  if (ytConnected) { toast('Already connected!'); return; }
+  if (!authToken) { showLoginModal(); return; }
+  // Redirects to backend OAuth flow
+  window.location.href = `${API_BASE}/oauth/youtube`;
+}
+
+// Check URL for OAuth success on page load
+const urlParams = new URLSearchParams(window.location.search);
+if (urlParams.get('connected')?.includes('youtube')) {
+  ytConnected = true;
+  const btn = document.getElementById('gc-btn');
+  if (btn) { btn.classList.add('connected');
+    document.getElementById('gc-text').textContent = 'YouTube connected!';
+    document.getElementById('gc-status').textContent = '✓ Active';
+    document.getElementById('gc-status').classList.add('ok');
+  }
+  toast('✅ YouTube connected!');
+}
+
+// Set today's date as default
+document.getElementById('yt-date').value = new Date().toISOString().split('T')[0];
+</script>
+</body>
+</html>

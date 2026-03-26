@@ -1,0 +1,12 @@
+{
+  "name": "postpulse-vercel",
+  "version": "1.0.0",
+  "description": "PostPulse AI - Vercel Serverless Backend",
+  "dependencies": {
+    "axios": "^1.6.2",
+    "bcryptjs": "^2.4.3",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.11.3",
+    "googleapis": "^137.1.0"
+  }
+}
